@@ -2,8 +2,8 @@
 
 ## Run / build
 
-- Runtime is Bun (`bun.lock`, `@types/bun`). Run the app with `bun index.ts`.
-- Final deliverable is a standalone executable: build with `bun build --compile index.ts --outfile out/weather` (the `out/` dir is gitignored).
+- Runtime is Bun (`bun.lock`, `@types/bun`). Run the app with `bun src/index.ts`.
+- Final deliverable is a standalone executable: build with `bun build --compile src/index.ts --outfile out/weather` (the `out/` dir is gitignored).
 
 ## Language / UI
 
