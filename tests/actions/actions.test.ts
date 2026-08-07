@@ -1,19 +1,11 @@
-import { describe, it, expect, mock, beforeEach, afterEach, spyOn } from "bun:test";
-import { join } from "node:path";
-import type { City } from "../../src/types/City.ts";
-import type { Unit } from "../../src/types/Weather.ts";
-
-const geocodeMock = mock<(city: string) => Promise<City | null>>(async () => null);
-const getTemperatureMock = mock<(lat: number, lon: number, unit: Unit) => Promise<number | null>>(
-  async () => null,
-);
-
-mock.module(join(import.meta.dir, "../../src/api/geocoding.ts"), () => ({
-  geocode: geocodeMock,
-}));
-mock.module(join(import.meta.dir, "../../src/api/weather.ts"), () => ({
-  getTemperature: getTemperatureMock,
-}));
+import { describe, it, expect, beforeEach, afterEach, spyOn } from "bun:test";
+import {
+  geocodeMock,
+  getTemperatureMock,
+  buenosAires,
+  setupApiMocks,
+  teardownApiMocks,
+} from "../helpers/mockApi.ts";
 
 const { addCity } = await import("../../src/actions/addCity.ts");
 const { removeCity } = await import("../../src/actions/removeCity.ts");
@@ -36,8 +28,7 @@ function setPrompt(...values: (string | null)[]): void {
 let logSpy: ReturnType<typeof spyOn>;
 
 beforeEach(() => {
-  geocodeMock.mockReset();
-  getTemperatureMock.mockReset();
+  setupApiMocks();
   promptQueue = [];
   Object.defineProperty(globalThis, "prompt", {
     configurable: true,
@@ -49,6 +40,7 @@ beforeEach(() => {
 
 afterEach(() => {
   logSpy.mockRestore();
+  teardownApiMocks();
   if (originalPromptDescriptor) {
     Object.defineProperty(globalThis, "prompt", originalPromptDescriptor);
   }
@@ -57,13 +49,6 @@ afterEach(() => {
 function loggedText(): string {
   return logSpy.mock.calls.map((c: unknown[]) => c.join(" ")).join("\n");
 }
-
-const buenosAires: City = {
-  name: "Buenos Aires",
-  country: "Argentina",
-  latitude: -34.61315,
-  longitude: -58.37723,
-};
 
 describe("addCity", () => {
   it("no hace nada si el input es vacío", async () => {
